@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#86aee0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Carousel Presenter</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg" id="bg"></div>
+  <header class="bar">
+    <h1 class="brand">
+      <svg class="ico big" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" fill="#7fb2ef" stroke="#000"/><circle cx="11" cy="6" r="1.6" fill="#ffe14d"/><path d="M2 13V10l3-3 3 3 2-1.5 4 3V13z" fill="#3f9b4a"/></svg>
+      <span>Carousel</span> presenter
+    </h1>
+    <div class="tools">
+      <div class="seg" id="layouts" role="radiogroup" aria-label="Layout">
+        <button type="button" role="radio" data-l="arc" aria-checked="true">Arc</button>
+        <button type="button" role="radio" data-l="ring" aria-checked="false">Ring</button>
+        <button type="button" role="radio" data-l="cover" aria-checked="false">Cover flow</button>
+        <button type="button" role="radio" data-l="flat" aria-checked="false">Flat</button>
+        <button type="button" role="radio" data-l="wheel" aria-checked="false">Wheel</button>
+        <button type="button" role="radio" data-l="flip" aria-checked="false">Flipbook</button>
+      </div>
+      <button class="btn" id="shape" type="button" title="Switch card shape">
+        <svg class="ico" id="shape-p" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#444"/><path d="M9.5 1.5v3h3" fill="#ddd" stroke="#444"/><path d="M5 7.5h6M5 9.5h6M5 11.5h4" stroke="#3a62c7"/></svg>
+        <svg class="ico" id="shape-l" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M1.5 3.5h9l4 4v5.5h-13z" fill="#fff" stroke="#444"/><path d="M10.5 3.5v4h4" fill="#ddd" stroke="#444"/><path d="M3.5 9.5h6M3.5 11.5h4" stroke="#3a62c7"/></svg>
+        <span class="lbl" id="shape-lbl">Portrait</span>
+      </button>
+      <label class="btn" for="file" id="add-label" tabindex="0" role="button">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5h5l1.5 1.5H15v8.5H1z" fill="#e9b93a" stroke="#6b4e05"/><path d="M1.5 6.5h13v6.5h-13z" fill="#fbdc79"/></svg>
+        <span class="lbl">Add images</span>
+      </label>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <button class="btn" id="remove" type="button">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d83a3f" stroke="#7b1014"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="#fff" stroke-width="2"/></svg>
+        <span class="lbl">Remove</span>
+      </button>
+      <button class="btn" id="play" type="button" aria-pressed="false">
+        <svg class="ico ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l9 6-9 6z" fill="#000"/></svg>
+        <svg class="ico ico-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3.5" height="11" fill="#000"/><rect x="9" y="2.5" width="3.5" height="11" fill="#000"/></svg>
+        <span class="lbl" id="play-lbl">Autoplay</span>
+      </button>
+      <button class="btn" id="present" type="button">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" fill="#fff" stroke="#000"/><rect x="2" y="3" width="12" height="2.5" fill="#1f4fb5"/></svg>
+        <span class="lbl">Present</span>
+      </button>
+      <button class="btn" id="settings-btn" type="button" aria-expanded="false" aria-controls="panel">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="8.5" fill="#d8d4c8" stroke="#444"/><rect x="4" y="3" width="8" height="5.5" fill="#2c6bd6"/><rect x="6" y="10.5" width="4" height="2" fill="#a8a498" stroke="#444"/><rect x="4" y="12.5" width="8" height="2" fill="#c9c5b9" stroke="#444"/></svg>
+        <span class="lbl">Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" aria-label="Slides">
+    <div class="scene" id="scene">
+      <div class="floor" id="floor"><div class="disc" id="disc"></div></div>
+      <div class="ring" id="ring" role="region" aria-roledescription="carousel" aria-label="Image slides"></div>
+    </div>
+    <div class="progress" id="progress"><i></i></div>
+  </main>
+  <div class="overlay" id="overlay"></div>
+
+  <footer class="foot">
+    <div class="now" aria-live="polite">
+      <p class="sr" id="title"></p>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="nav">
+      <button class="btn icon" id="prev" type="button" aria-label="Previous slide">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5L4 8l7 5.5z" fill="#000"/></svg>
+      </button>
+      <div class="dots" id="dots"></div>
+      <button class="btn icon" id="next" type="button" aria-label="Next slide">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5L12 8l-7 5.5z" fill="#000"/></svg>
+      </button>
+    </div>
+    <div class="hint">Drag or scroll &nbsp; <kbd>←</kbd> <kbd>→</kbd> &nbsp; <kbd>1</kbd>–<kbd>6</kbd> layout &nbsp; <kbd>F</kbd> present &nbsp; <kbd>Del</kbd> delete</div>
+  </footer>
+</div>
+<div class="drop" id="drop">Drop images to add them</div>
+
+<aside class="panel" id="panel" role="dialog" aria-label="Settings">
+  <div class="panel-head">
+    <h2>
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="8.5" fill="#d8d4c8" stroke="#444"/><rect x="4" y="3" width="8" height="5.5" fill="#2c6bd6"/><rect x="6" y="10.5" width="4" height="2" fill="#a8a498" stroke="#444"/><rect x="4" y="12.5" width="8" height="2" fill="#c9c5b9" stroke="#444"/></svg>
+      Settings
+    </h2>
+    <button class="btn small x" id="panel-close" type="button" aria-label="Close settings">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="#000" stroke-width="1.8"/></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+    <fieldset class="grp" id="g-mem">
+      <legend>Remember</legend>
+      <div class="row"><label for="mem-settings">Remember my settings</label>
+        <label class="sw"><input type="checkbox" role="switch" id="mem-settings"><span class="knob"></span></label>
+      </div>
+      <div class="row"><label for="mem-images">Remember my images</label>
+        <label class="sw"><input type="checkbox" role="switch" id="mem-images"><span class="knob"></span></label>
+      </div>
+      <p class="note" id="mem-status">Saved on this device only. Turning a switch off deletes what it saved.</p>
+    </fieldset>
+
+    <fieldset class="grp" id="g-glow">
+      <legend>Glow around images</legend>
+      <div class="row"><label for="glow-on">Show glow</label>
+        <label class="sw"><input type="checkbox" role="switch" id="glow-on"><span class="knob"></span></label>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="glow-i">Intensity</label><output id="glow-i-o" for="glow-i"></output></div>
+        <input type="range" id="glow-i" min="5" max="150" step="5">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="glow-c">Color</label></div>
+        <div class="swatches" id="swatches"><input type="color" id="glow-c" aria-label="Custom glow color"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-center">
+      <legend>Center glow</legend>
+      <div class="row"><label for="center-on">Show glow under the carousel</label>
+        <label class="sw"><input type="checkbox" role="switch" id="center-on"><span class="knob"></span></label>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="center-i">Intensity</label><output id="center-i-o" for="center-i"></output></div>
+        <input type="range" id="center-i" min="5" max="150" step="5">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="center-c">Color</label></div>
+        <div class="swatches" id="swatches-c"><input type="color" id="center-c" aria-label="Custom center glow color"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-sway">
+      <legend>Sway</legend>
+      <div class="row"><label for="sway-on">Rock the current image</label>
+        <label class="sw"><input type="checkbox" role="switch" id="sway-on"><span class="knob"></span></label>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="sway-deg">Rotation</label><output id="sway-deg-o" for="sway-deg"></output></div>
+        <input type="range" id="sway-deg" min="1" max="30" step="1">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="sway-spd">Speed</label><output id="sway-spd-o" for="sway-spd"></output></div>
+        <input type="range" id="sway-spd" min="0.05" max="1.5" step="0.05">
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-style">
+      <legend>Cards</legend>
+      <div class="row"><label for="fit-on">Show full image, no crop</label>
+        <label class="sw"><input type="checkbox" role="switch" id="fit-on"><span class="knob"></span></label>
+      </div>
+      <div class="row"><label for="info-on">Show image names and file info</label>
+        <label class="sw"><input type="checkbox" role="switch" id="info-on"><span class="knob"></span></label>
+      </div>
+      <div class="row"><label for="reflect-on">Show reflections</label>
+        <label class="sw"><input type="checkbox" role="switch" id="reflect-on"><span class="knob"></span></label>
+      </div>
+      <div class="row"><label for="pinfo-on">Show icons and photo info in presenter mode</label>
+        <label class="sw"><input type="checkbox" role="switch" id="pinfo-on"><span class="knob"></span></label>
+      </div>
+      <div class="row"><label for="square-on">Square corners</label>
+        <label class="sw"><input type="checkbox" role="switch" id="square-on"><span class="knob"></span></label>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="scale">Image scale</label><output id="scale-o" for="scale"></output></div>
+        <input type="range" id="scale" min="40" max="150" step="5">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="offset-y">Vertical position</label><output id="offset-y-o" for="offset-y"></output></div>
+        <input type="range" id="offset-y" min="-40" max="40" step="1">
+      </div>
+      <div class="row"><label for="gap-clear">Transparent gap fill</label>
+        <label class="sw"><input type="checkbox" role="switch" id="gap-clear"><span class="knob"></span></label>
+      </div>
+      <div class="field" id="gap-field">
+        <div class="fl"><label for="gap-c">Gap fill color</label></div>
+        <div><input type="color" id="gap-c"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-shadow">
+      <legend>Drop shadow</legend>
+      <div class="row"><label for="shadow-on">Show drop shadow</label>
+        <label class="sw"><input type="checkbox" role="switch" id="shadow-on"><span class="knob"></span></label>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="shadow-size">Size</label><output id="shadow-size-o" for="shadow-size"></output></div>
+        <input type="range" id="shadow-size" min="0" max="60" step="1">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="shadow-op">Opacity</label><output id="shadow-op-o" for="shadow-op"></output></div>
+        <input type="range" id="shadow-op" min="0" max="100" step="5">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="shadow-c">Color</label></div>
+        <div><input type="color" id="shadow-c"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-ctrl">
+      <legend>Controls</legend>
+      <div class="row"><label for="nav-on">Show previous and next buttons</label>
+        <label class="sw"><input type="checkbox" role="switch" id="nav-on"><span class="knob"></span></label>
+      </div>
+      <div class="row"><span>Remove every image</span><button class="btn small" id="clear-all" type="button">Remove all</button></div>
+      <p class="note">Arrow keys always move to the previous and next image. Delete removes the current one.</p>
+    </fieldset>
+
+    <fieldset class="grp" id="g-font">
+      <legend>Font</legend>
+      <div class="field">
+        <div class="fl"><label for="font-sel">Typeface</label></div>
+        <select id="font-sel">
+          <option value="retro">Retro (default)</option>
+          <option value="barlow">Barlow Condensed</option>
+          <option value="dm">DM Sans</option>
+          <option value="bebas">Bebas Neue</option>
+          <option value="orbitron">Orbitron</option>
+          <option value="playfair">Playfair Display</option>
+          <option value="spacemono">Space Mono</option>
+          <option value="system">System</option>
+        </select>
+      </div>
+      <div class="filerow">
+        <label class="btn small" for="font-file" id="font-pick" tabindex="0" role="button">Add your own font</label>
+        <input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+        <span class="name" id="font-name">None</span>
+        <button class="btn small" id="font-clear" type="button" disabled>Remove</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-bg">
+      <legend>Background</legend>
+      <div class="field">
+        <div class="fl"><label for="page-c">Color</label></div>
+        <div class="swatches" id="swatches-p"><input type="color" id="page-c" aria-label="Custom background color"></div>
+      </div>
+      <div class="filerow">
+        <label class="btn small" for="bg-file" id="bg-pick" tabindex="0" role="button">Choose PNG or MP4</label>
+        <input type="file" id="bg-file" accept="image/*,video/mp4,video/webm" hidden>
+        <span class="name" id="bg-name">None</span>
+        <button class="btn small" id="bg-clear" type="button" disabled>Remove</button>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="bg-dim">Darken picture or video</label><output id="bg-dim-o" for="bg-dim"></output></div>
+        <input type="range" id="bg-dim" min="0" max="90" step="5">
+      </div>
+    </fieldset>
+
+    <fieldset class="grp" id="g-ov">
+      <legend>Overlay</legend>
+      <div class="filerow">
+        <label class="btn small" for="ov-file" id="ov-pick" tabindex="0" role="button">Choose PNG or MP4</label>
+        <input type="file" id="ov-file" accept="image/*,video/mp4,video/webm" hidden>
+        <span class="name" id="ov-name">None</span>
+        <button class="btn small" id="ov-clear" type="button" disabled>Remove</button>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="ov-op">Opacity</label><output id="ov-op-o" for="ov-op"></output></div>
+        <input type="range" id="ov-op" min="5" max="100" step="5">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="ov-blend">Blend</label></div>
+        <select id="ov-blend">
+          <option value="normal">Normal</option>
+          <option value="screen">Screen (black becomes clear)</option>
+          <option value="overlay">Overlay</option>
+          <option value="multiply">Multiply (white becomes clear)</option>
+        </select>
+      </div>
+    </fieldset>
+  </div>
+  <div class="panel-foot">
+    <button class="btn small" id="reset" type="button">Reset settings</button>
+    <button class="btn small ok" id="panel-ok" type="button">OK</button>
+  </div>
+</aside>
+
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

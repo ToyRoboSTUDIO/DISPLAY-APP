@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Carousel Presenter</string>
+    <string name="title_activity_main">Carousel Presenter</string>
+    <string name="package_name">com.carouselpresenter.app</string>
+    <string name="custom_url_scheme">com.carouselpresenter.app</string>
+</resources>

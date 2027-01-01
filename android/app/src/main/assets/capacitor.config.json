@@ -1,0 +1,9 @@
+{
+	"appId": "com.carouselpresenter.app",
+	"appName": "Carousel Presenter",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	},
+	"backgroundColor": "#FFD1DC"
+}
